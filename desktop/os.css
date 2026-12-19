@@ -45,6 +45,7 @@ h3{text-transform:uppercase;letter-spacing:1px;margin:22px 0 12px}
 nav:empty{display:none}
 .desktop nav .launch{flex:none;gap:6px;text-decoration:none}
 .desktop nav .tile{width:var(--icon);height:var(--icon);border-radius:23%;transform-origin:center}
+#grid .launch{align-content:start;text-align:center}
 #grid .launch,#favorites label{min-width:0;overflow-wrap:anywhere}
 .tile{width:64px;height:64px;display:grid;place-items:center;background:var(--color);border-radius:15px;transition:transform .16s ease-out;transform-origin:bottom}
 svg{width:65%;fill:currentColor}

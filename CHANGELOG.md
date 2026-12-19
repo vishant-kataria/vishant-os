@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0.4 — Coffee shortcuts and shared contact settings · 2026-12-20
+
+- Added Buy me a coffee links to the desktop and portfolio with a hover credit for Vishant Payments.
+- Centered multiline labels under their icons in All Apps and aligned icons across each row.
+- The desktop Email app and portfolio use published contact settings. The 404 page offers a support link, with a fallback address if settings are unavailable.
+- Updated the origami crane icon across the desktop, portfolio and admin, and refreshed the default Payments screenshot.
+
 ## v1.3.0.3 — Faster project previews with Azure and Cloudflare · 2026-12-19
 
 - Projects Explorer preloads visible screenshots so switching folders no longer requires a separate database request for each migrated preview.
