@@ -108,10 +108,11 @@ function renderIntro({ intro, social }) {
   }
   for (const id of ['email', 'linkedin', 'github']) {
     const href = id === 'email' && social.email ? 'mailto:' + social.email : safeURL(social[id]);
-    if (!href) continue;
     const anchor = $('#' + id);
-    anchor.href = href;
-    anchor.hidden = false;
+    // Published settings and admin previews can also clear a fallback link.
+    anchor.hidden = !href;
+    if (href) anchor.href = href;
+    else anchor.removeAttribute('href');
   }
 }
 

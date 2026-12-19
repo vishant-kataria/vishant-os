@@ -7,6 +7,16 @@ import { managePortfolio, publicPortfolio, validatePortfolio } from '../server/p
 import { createDemoStore, demoApi } from '../server/portfolio-demo.mjs';
 import { admin } from '../server/auth/admin.mjs';
 
+test('portfolio contact links are available before the API responds', () => {
+  const html = readFileSync('portfolio/index.html', 'utf8');
+  const { social } = JSON.parse(readFileSync('portfolio/defaults.json', 'utf8'));
+  for (const id of ['email', 'linkedin', 'github']) {
+    const tag = html.match(new RegExp('<a id="' + id + '"[^>]*>'))[0];
+    assert.ok(tag.includes('href="' + (id === 'email' ? 'mailto:' : '') + social[id] + '"'));
+    assert.ok(!tag.includes('hidden'));
+  }
+});
+
 function fixture(t) {
   const folder = mkdtempSync(join(tmpdir(),'portfolio-'));
   t.after(()=>rmSync(folder,{recursive:true,force:true}));

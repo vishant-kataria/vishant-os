@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.0.5 — Portfolio header icons · 2026-12-20
+
+- Email, LinkedIn and GitHub appear alongside the coffee and sound controls on first render.
+- The header starts with the public default links. Published settings and admin previews replace or hide them as soon as the portfolio loads.
+
 ## v1.3.0.4 — Coffee shortcuts and shared contact settings · 2026-12-20
 
 - Added Buy me a coffee links to the desktop and portfolio with a hover credit for Vishant Payments.
