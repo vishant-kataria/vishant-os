@@ -1,3 +1,4 @@
+import { contacts } from './contacts.mjs';
 import { createHmac, randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { cacheImage } from './asset-store.mjs';
@@ -32,14 +33,6 @@ function link(value, relative) {
   throw fail(400, 'Use an HTTPS link without credentials.');
 }
 
-// Old snapshots predate support settings and used the owner's personal mailbox.
-export function contacts(social) {
-  const legacy = social?.support === undefined && social?.email === 'vishantkataria161@gmail.com';
-  return {
-    email: legacy ? 'hello@vishant.me' : social?.email || 'hello@vishant.me',
-    support: social?.support || 'support@vishant.me'
-  };
-}
 function withContacts(data) {
   return data ? {...data,social:{...data.social,...contacts(data.social)}} : data;
 }

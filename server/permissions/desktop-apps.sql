@@ -36,7 +36,7 @@ BEGIN
     ('settings', 'Customize', 'settings', 'blue', 50, true, false, 'window', 'settings'),
     ('about', 'About', 'about', 'pink', 60, true, false, 'page', '/portfolio/'),
     ('resume', 'Resume', 'resume', 'yellow', 70, true, false, 'external', 'https://vishant.me/api/cv'),
-    ('email', 'Email', 'email', 'mint', 80, true, false, 'email', 'mailto:vishantkataria161@gmail.com'),
+    ('email', 'Email', 'email', 'mint', 80, true, false, 'email', 'mailto:hello@vishant.me'),
     ('wall', 'Wallpaper', 'wall', 'blue', 90, true, false, 'window', 'settings');
 
   CREATE FUNCTION public.desktop_apps_revision() RETURNS trigger

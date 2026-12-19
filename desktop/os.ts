@@ -10,12 +10,6 @@ function $<T extends HTMLElement = HTMLElement>(selector: string): T {
 const panel = $('#panel'), content = $('#content'), dock = $('nav')
 const mobile = matchMedia('(max-width:740px)')
 const fallback = createCatalog($<HTMLAnchorElement>('#resume').href)
-let publicEmail = 'hello@vishant.me'
-void fetch('/api/contacts').then(response=>response.json()).then(({email})=>{
-  if(typeof email !== 'string' || !/^[a-z0-9._+-]+@[a-z0-9.-]+.[a-z]{2,}$/i.test(email))return
-  publicEmail=email
-  document.querySelectorAll<HTMLAnchorElement>('a[data-public-contact]').forEach(a=>a.href='mailto:'+email)
-}).catch(()=>{ /* Keep the bundled email when offline. */ })
 let apps: Record<string,App> = fallback
 let { drawer: drawerIds, favorites } = launcherIds(apps)
 let wallpaperReady=false
@@ -114,10 +108,6 @@ function shortcut(id: AppId) {
   const app = apps[id]
   const { name } = app
   const el = app.mode === 'window' ? node('button') : link('',app.url === 'https://vishant.me/api/cv' ? location.origin + '/api/cv' : app.url)
-  if(id==='email' && el instanceof HTMLAnchorElement && app.mode==='email') {
-    el.dataset.publicContact='true'
-    el.href='mailto:'+publicEmail
-  }
   el.className = 'launch'
   if (app.mode === 'window') el.dataset.app = app.panel
   el.setAttribute('aria-label',name)

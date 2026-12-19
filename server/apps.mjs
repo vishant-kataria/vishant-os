@@ -1,3 +1,4 @@
+import { contacts } from './contacts.mjs'
 import { validApp, validAppId } from '../projects/app-schema.mjs'
 
 const editable = ['name','icon','color','sort_order','visible','pinned','mode','destination','icon_image']
@@ -9,8 +10,13 @@ const conflict = () => fail(409,'Application changed or missing. Refresh the cat
 const builtins = new Set(['apps','settings','projects','links','pay','bin','lab','about','email','resume','wall'])
 
 export async function publishedApps(sql) {
-  const rows = await sql(`SELECT ${columns} FROM ${table} WHERE visible AND id <> 'apps' ORDER BY sort_order,id`,[])
-  return rows.filter(row => row.visible && row.id !== 'apps' && validApp(row))
+  const rows = await sql(`SELECT ${columns},
+    CASE WHEN id='email' THEN (SELECT data->'social' FROM public.published_portfolio LIMIT 1) END AS contact_settings
+    FROM ${table} WHERE visible AND id <> 'apps' ORDER BY sort_order,id`,[])
+  return rows.map(({contact_settings,...row}) => {
+    if(row.id === 'email' && row.mode === 'email') row.destination = 'mailto:' + contacts(contact_settings).email
+    return row
+  }).filter(row => row.visible && row.id !== 'apps' && validApp(row))
 }
 
 // Called only after the existing owner session and request checks.
