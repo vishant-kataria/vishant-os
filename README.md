@@ -78,3 +78,7 @@ For UI changes, check desktop and mobile widths, keyboard navigation and reduced
 - [Build and preview scripts](scripts/) run from the root. [Infrastructure](infra/assets/) contains the separate VM image service.
 
 Edit source files directly. The build regenerates `dist/`. Keep credentials, local notes, demo state and private uploads out of Git. To enable the repository’s staged-file check, run `git config core.hooksPath .githooks`.
+
+---
+
+[☕ Buy me a coffee](https://payments.vishant.me/) — Powered by my own self-hosted UPI payment verification system.

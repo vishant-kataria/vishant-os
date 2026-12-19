@@ -19,7 +19,7 @@ export const icons = {
   apps: 'M3 3h5v5H3z M10 3h5v5h-5z M17 3h5v5h-5z M3 10h5v5H3z M10 10h5v5h-5z M17 10h5v5h-5z M3 17h5v5H3z M10 17h5v5h-5z M17 17h5v5h-5z',
   projects: 'M2 4h8l3 3h9v14H2z',
   links: 'M10 6H7a6 6 0 000 12h3v-3H7a3 3 0 010-6h3z M14 6h3a6 6 0 010 12h-3v-3h3a3 3 0 000-6h-3z M7 10.5h10v3H7z',
-  pay: 'M2 4h20v16H2z M5 7v2h14V7z M5 13v4h14v-4z',
+  pay: 'M3 7h15v1h2q3 0 3 3v1q0 4-5 4h-1q-1 3-5 3H9q-6 0-6-6z M5 9v4q0 4 4 4h3q4 0 4-4V9z M18 10v4q3 0 3-2v-1q0-1-1-1z M2 20h18v2H2z M6 1h2v4H6z M10 2h2v3h-2z M14 1h2v4h-2z',
   bin: 'M3 4h6V2h6v2h6v3H3z M5 8h14l-1 14H6z M8 10l.5 9H10l-.5-9z M14.5 10l-.5 9h1.5l.5-9z',
   lab: 'M9 4L1 12l8 8 2-2-6-6 6-6z M15 4l8 8-8 8-2-2 6-6-6-6z',
   settings: 'M2 4h20v2H2z M2 11h20v2H2z M2 18h20v2H2z M6 2h3v6H6z M15 9h3v6h-3z M8 16h3v6H8z',
@@ -61,7 +61,7 @@ export function createCatalog(resume: string) {
       mode: 'external', url: 'https://vishant.me/link-tree'
     },
     pay: {
-      name: 'Payments', icon: 'pay', color: 'mint', order: 30, visible: true, pinned: true,
+      name: 'Buy me a coffee', icon: 'pay', color: 'mint', order: 30, visible: true, pinned: true,
       mode: 'external', url: 'https://payments.vishant.me/'
     },
     bin: {
@@ -109,7 +109,8 @@ export function fromPublished(data: unknown, fallback: ReturnType<typeof createC
       case 'page': launch = {mode:row.mode,url:row.destination}; break
       case 'email': launch = {mode:row.mode,url:row.destination}; break
     }
-    result[row.id] = {name,icon,color,pinned,order,visible,...launch}
+    const label = row.id==='pay' && name==='Payments' && row.destination===fallback.pay.url ? fallback.pay.name : name
+    result[row.id] = {name:label,icon,color,pinned,order,visible,...launch}
     if ('icon_image' in row && isWebp(row.icon_image)) result[row.id].icon_image = row.icon_image
   }
   return result

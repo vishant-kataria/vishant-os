@@ -141,7 +141,9 @@ button:disabled { opacity: .65; cursor: default }
 #letters li:nth-child(4n) { background: #f7e7d8; --tilt: 2deg }
 #letters.paused li, #letters li:hover { animation-play-state: paused }
 @keyframes float { to { transform: translateY(-11px) rotate(calc(var(--tilt) + 1deg)) } }
-footer { padding-block: 36px 60px }
+footer { padding-block: 36px 60px; gap: 28px; flex-wrap: wrap }
+footer .coffee { display: inline-flex; align-items: center; gap: 8px; min-height: 44px }
+@media (max-width: 540px) { footer .coffee { order: 3; flex-basis: 100% } }
 footer .brand { font-size: 1.55rem }
 
 @media (max-width: 960px) {
@@ -223,3 +225,11 @@ footer .brand { font-size: 1.55rem }
   #letters li { animation: none }
   #motion { display: none }
 }
+
+footer .coffee {position:relative}
+footer .coffee small {
+  position:absolute; bottom:calc(100% - 3px); left:50%; transform:translateX(-50%);
+  font:italic 15px Georgia,serif; white-space:nowrap; opacity:0; pointer-events:none;
+}
+footer .coffee:is(:hover,:focus-visible) small {opacity:1}
+@media(max-width:540px){footer .coffee small{left:0;transform:none}}

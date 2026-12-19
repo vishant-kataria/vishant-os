@@ -110,3 +110,5 @@ small{width:100%}
 }
 #panel.maximized #handle{cursor:default}
 @media(max-width:740px){#max{display:none}}
+
+.coffee-tip {position:fixed;inset:auto;margin:0;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:9px;box-shadow:3px 3px var(--ink);padding:7px 12px;font:700 14px 'Space Grotesk',sans-serif;pointer-events:none}

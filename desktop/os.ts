@@ -104,20 +104,41 @@ function tile(id: AppId) {
   applyIcon(el,apps[id].icon_image)
   return el
 }
-function shortcut(id: AppId) {
+function shortcut(id: AppId, compact=false) {
   const app = apps[id]
   const { name } = app
   const el = app.mode === 'window' ? node('button') : link('',app.url === 'https://vishant.me/api/cv' ? location.origin + '/api/cv' : app.url)
   el.className = 'launch'
   if (app.mode === 'window') el.dataset.app = app.panel
   el.setAttribute('aria-label',name)
-  el.title=name
-  el.append(tile(id),node('span',name,'caption'))
+  if (id==='pay' && app.mode==='external' && app.url===fallback.pay.url) {
+    const tip=node('span','Powered by Vishant Payment','coffee-tip')
+    tip.setAttribute('aria-hidden','true')
+    el.setAttribute('aria-description',tip.textContent!)
+    tip.popover='manual'
+    const hide=()=>{ if(tip.isConnected) tip.hidePopover() }
+    const show=()=>{
+      const rect=el.getBoundingClientRect()
+      tip.showPopover()
+      const x=rect.left+(rect.width-tip.offsetWidth)/2
+      tip.style.left=Math.max(6,Math.min(x,innerWidth-tip.offsetWidth-6))+'px'
+      tip.style.top=(rect.top>tip.offsetHeight+16?rect.top-tip.offsetHeight-12:rect.bottom+10)+'px'
+    }
+    el.append(tip)
+    el.addEventListener('mouseenter',show)
+    el.addEventListener('mouseleave',hide)
+    el.addEventListener('focus',show)
+    el.addEventListener('blur',hide)
+    el.addEventListener('click',hide)
+    el.addEventListener('keydown',e=>{if(e instanceof KeyboardEvent && e.key==='Escape')hide()})
+  } else el.title=name
+  const caption = compact && id==='pay' && name==='Buy me a coffee' ? 'Coffee' : name
+  el.append(tile(id),node('span',caption,'caption'))
   return el
 }
 function renderDock() {
   const pinned: AppId[]=['apps',...prefs.order.filter(id=>!prefs.hidden.includes(id)),'settings']
-  dock.replaceChildren(...pinned.map(shortcut))
+  dock.replaceChildren(...pinned.map(id=>shortcut(id,true)))
 }
 const side=()=>['left','right'].includes(document.body.dataset.position??'')
 new ResizeObserver(()=>{
@@ -254,7 +275,7 @@ function drawer(){
   grid.id='grid'
   content.append(search,grid)
   const filter=()=>{
-    grid.replaceChildren(...drawerIds.filter(id=>apps[id].name.toLowerCase().includes(search.value.trim().toLowerCase())).map(shortcut))
+    grid.replaceChildren(...drawerIds.filter(id=>apps[id].name.toLowerCase().includes(search.value.trim().toLowerCase())).map(id=>shortcut(id)))
     if(!grid.children.length) grid.textContent='No apps found.'
   }
   search.oninput=filter
