@@ -244,7 +244,7 @@ function editor(root:HTMLElement,data:Portfolio,letters:Letter[],revision:string
         field('Headline',intro.title,v=>intro.title=v),field('First line',intro.line1,v=>intro.line1=v),
         field('Second line',intro.line2,v=>intro.line2=v),imageEditor(intro,true),
         el('h2','','Email settings'),
-        el('p','','Publish to update the portfolio, desktop Email app and vishant.me error page. Payments and sign-in use separate settings.'),
+        el('p','','Public contact serves the portfolio and desktop Email app. Website support serves error pages, Payments and sign-in. Publish and allow up to two minutes, then reload. Email senders stay unchanged.'),
         field('Public contact',social.email,v=>social.email=v,'email'),
         field('Website support',social.support,v=>social.support=v,'email'),
         el('h2','','Social links'),

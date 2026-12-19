@@ -189,6 +189,7 @@ export async function publicPortfolio(req,res,action,demo,local=false) {
   try {
     if (action === 'contacts' && req.method === 'GET') {
       const social = demo ? (await store.load(false)).data?.social : await store.contacts();
+      res.setHeader('Access-Control-Allow-Origin','https://login.vishant.me');
       res.setHeader('Cache-Control','public, max-age=60');
       return reply(200,contacts(social));
     }
