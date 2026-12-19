@@ -118,3 +118,26 @@ test('CV is served inline, survives invalid replacements and is separate from po
   assert.match(headers['Content-Disposition'],/^inline/);
   assert.equal(headers['Cache-Control'],'no-store');
 });
+
+test('contact settings use published values only and upgrade legacy mailboxes',async t=>{
+  const {store,data}=fixture(t);
+  const read=async()=>{
+    const res=response();
+    await publicPortfolio({method:'GET'},res,'contacts',store,true);
+    assert.equal(res.statusCode,200);
+    return res.data;
+  };
+  const defaults={email:'hello@vishant.me',support:'support@vishant.me'};
+  assert.deepEqual(await read(),defaults);
+  delete data.social.support;
+  data.social.email='vishantkataria161@gmail.com';
+  assert.equal(validatePortfolio(data).social.email,defaults.email);
+  data.social.email='hi@example.com';
+  data.social.support='help@example.com';
+  const saved=await managePortfolio(store,{action:'save',revision:'1',data});
+  assert.deepEqual(await read(),defaults);
+  await managePortfolio(store,{action:'publish',revision:saved.revision,data});
+  assert.deepEqual(await read(),{email:data.social.email,support:data.social.support});
+  data.social.support='help@example.com?bcc=other@example.com';
+  assert.throws(()=>validatePortfolio(data),{status:400});
+});

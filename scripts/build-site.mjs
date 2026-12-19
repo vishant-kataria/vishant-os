@@ -9,6 +9,7 @@ for (const dir of ['api', 'server', 'scripts', 'portfolio', 'projects', 'learnin
 }
 
 await mkdir('dist', { recursive: true });
+await copyFile('404.html', 'dist/404.html');
 await copyFile('index.html', 'dist/index.html');
 await checkTree('desktop', false);
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], { stdio: 'inherit' });

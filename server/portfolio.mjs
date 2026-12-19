@@ -32,6 +32,18 @@ function link(value, relative) {
   throw fail(400, 'Use an HTTPS link without credentials.');
 }
 
+// Old snapshots predate support settings and used the owner's personal mailbox.
+export function contacts(social) {
+  const legacy = social?.support === undefined && social?.email === 'vishantkataria161@gmail.com';
+  return {
+    email: legacy ? 'hello@vishant.me' : social?.email || 'hello@vishant.me',
+    support: social?.support || 'support@vishant.me'
+  };
+}
+function withContacts(data) {
+  return data ? {...data,social:{...data.social,...contacts(data.social)}} : data;
+}
+
 function fields(item, keys) {
   const result = {};
   for (const key of keys.split(' ')) {
@@ -44,7 +56,7 @@ function fields(item, keys) {
     result[key] = text(value, key === 'body' ? 50000 : 2048);
     if (key === 'id' && (!value.trim() || value.length > 100)) throw fail(400,'Invalid item ID.');
     if (['url','github','linkedin'].includes(key)) link(value, key === 'url');
-    if (key === 'email' && value && !/^[^\s@?&#]+@[^\s@?&#]+$/.test(value)) throw fail(400,'Enter a valid email address.');
+    if (['email','support'].includes(key) && (!/^[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value) || value.length > 254)) throw fail(400,'Enter a valid email address.');
     if (key === 'date' && value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw fail(400,'Enter a date in YYYY-MM-DD format.');
     if (key === 'image' && value && value !== '/portfolio/tree.svg' &&
         !(value.startsWith(imagePath) && uuid(value.slice(imagePath.length)))) throw fail(400,'Upload a valid portfolio image.');
@@ -65,7 +77,7 @@ export function validatePortfolio(data) {
   const cleaned = {
     intro: fields(data.intro,'name greeting title line1 line2 image'),
     about: {...fields(data.about,'title'),lines:list(data.about?.lines).map(line => text(line))},
-    social: fields(data.social,'email github linkedin'),
+    social: fields({...data.social,...contacts(data.social)},'email support github linkedin'),
     projects: items(data.projects,'title description url featured'),
     photos: items(data.photos,'title description location date image'),
     interests: items(data.interests,'title description'),
@@ -112,7 +124,10 @@ export async function managePortfolio(store, body) {
     await store.replaceCv(pdf);
     return {ok:true};
   }
-  if (action === 'load') return store.load(true);
+  if (action === 'load') {
+    const snapshot = await store.load(true);
+    return {...snapshot,data:withContacts(snapshot.data)};
+  }
   if (action === 'save' || action === 'publish') {
     if (typeof revision !== 'string' || !/^\d{1,18}$/.test(revision)) throw fail(409,'Refresh the portfolio and try again.');
     const draft = validatePortfolio(body.data);
@@ -179,6 +194,11 @@ export async function publicPortfolio(req,res,action,demo,local=false) {
   const connection = process.env.PROJECTS_READ_DATABASE_URL;
   const store = demo || portfolioStore((q,p) => queryDatabase(connection,q,p));
   try {
+    if (action === 'contacts' && req.method === 'GET') {
+      const social = demo ? (await store.load(false)).data?.social : await store.contacts();
+      res.setHeader('Cache-Control','public, max-age=60');
+      return reply(200,contacts(social));
+    }
     if (action === 'cv') {
       if (!['GET','HEAD'].includes(req.method)) throw fail(405,'Unsupported method.');
       const pdf = await store.cv();
@@ -201,7 +221,7 @@ export async function publicPortfolio(req,res,action,demo,local=false) {
     const isolated = local && !!demo;
     if (action === 'portfolio') {
       const {data,letters} = await store.load(false);
-      return reply(200,{data,letters:visible(data,'guestbook') ? letters : [],
+      return reply(200,{data:withContacts(data),letters:visible(data,'guestbook') ? letters : [],
         siteKey: isolated ? false : guestbookSiteKey(req.headers.host)});
     }
     if (action !== 'letter') throw fail(404,'Unknown route.');

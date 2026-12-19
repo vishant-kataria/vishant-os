@@ -4,6 +4,9 @@ import { assetStore } from './asset-store.mjs';
 // Only authenticated owner routes use the admin role.
 export function portfolioStore(sql, storage = assetStore()) {
   return {
+    async contacts() {
+      return (await sql("SELECT data->'social' AS social FROM public.published_portfolio"))[0]?.social;
+    },
     async cv() {
       return (await sql('SELECT pdf FROM public.portfolio_cv WHERE singleton'))[0]?.pdf;
     },

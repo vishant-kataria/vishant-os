@@ -26,7 +26,7 @@ http.createServer(async (req, res) => {
   if (req.headers.host !== address) return res.writeHead(403).end();
   const path = new URL(req.url, origin).pathname;
   req.query=Object.fromEntries(new URL(req.url,origin).searchParams);
-  const publicRoute = ['/api/cv','/api/portfolio','/api/portfolio-image','/api/letter'].includes(path);
+  const publicRoute = ['/api/contacts','/api/cv','/api/portfolio','/api/portfolio-image','/api/letter'].includes(path);
   if (publicRoute || (demo && (path.startsWith('/api/') || path.startsWith('/projects/api/')))) {
     const chunks = [];
     let size = 0;

@@ -18,7 +18,7 @@ type Collection = 'projects'|'photos'|'interests'|'stories'|'music'
 type Portfolio = Record<Collection,Item[]> & {
   intro:{name:string,greeting:string,title:string,line1:string,line2:string,image:string}
   about:{title:string,lines:string[]}
-  social:{email:string,github:string,linkedin:string}
+  social:{email:string,support:string,github:string,linkedin:string}
   sections:Visibility[]
 }
 type Status = 'pending'|'published'|'private'|'hidden'
@@ -243,7 +243,11 @@ function editor(root:HTMLElement,data:Portfolio,letters:Letter[],revision:string
         field('Name',intro.name,v=>intro.name=v),field('Greeting',intro.greeting,v=>intro.greeting=v),
         field('Headline',intro.title,v=>intro.title=v),field('First line',intro.line1,v=>intro.line1=v),
         field('Second line',intro.line2,v=>intro.line2=v),imageEditor(intro,true),
-        el('h2','','Contact links'),field('Email',social.email,v=>social.email=v,'email'),
+        el('h2','','Email settings'),
+        el('p','','Publish to update the portfolio, desktop Email app and vishant.me error page. Payments and sign-in use separate settings.'),
+        field('Public contact',social.email,v=>social.email=v,'email'),
+        field('Website support',social.support,v=>social.support=v,'email'),
+        el('h2','','Social links'),
         field('GitHub URL',social.github,v=>social.github=v,'url'),field('LinkedIn URL',social.linkedin,v=>social.linkedin=v,'url')
       )
     }else if(active==='about'){

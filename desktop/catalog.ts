@@ -82,7 +82,7 @@ export function createCatalog(resume: string) {
     },
     email: {
       name: 'Email', icon: 'email', color: 'mint', order: 80, visible: true, pinned: false,
-      mode: 'email', url: 'mailto:vishantkataria161@gmail.com'
+      mode: 'email', url: 'mailto:hello@vishant.me'
     },
     wall: {
       name: 'Wallpaper', icon: 'wall', color: 'blue', order: 90, visible: true, pinned: false,
