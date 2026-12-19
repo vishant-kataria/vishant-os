@@ -152,7 +152,7 @@ export function mountApps(root:HTMLElement):void {
       for (const app of matches) {
         const row = element('div','','am-row')
         const details = element('div','','am-detail')
-        details.append(element('strong',app.name),element('span',app.sort_order+' · '+(app.visible ? app.pinned?'On dock':'Visible':'Hidden')+' · '+app.destination))
+        details.append(element('strong',app.name),element('span',app.sort_order+' · '+(app.visible ? app.pinned?'On dock':'Visible':'Hidden')+' · '+(app.id==='email' && app.mode==='email'?'Managed in Manage Portfolio → Welcome → Public contact':app.destination)))
         const actions = element('div','','am-actions')
         const {id,revision,visible,pinned} = app
         const show = button(visible?'Hide':'Show',()=>write('PATCH',{id,revision,visible:!visible},app.name+(visible?' hidden.':' shown.')))
@@ -264,6 +264,8 @@ export function mountApps(root:HTMLElement):void {
       targetLabel.hidden = target.disabled = !options.length
       label.hidden = destination.disabled = !!options.length
       target.replaceChildren(...options.map(value=>new Option(value,value)))
+      const managed = app?.id==='email' && app.mode==='email' && mode.value==='email'
+      label.hidden = label.hidden || managed
       destination.placeholder = mode.value==='email'?'mailto:you@example.com':'https://example.com/'
       destination.value = ''
       if (app?.mode === mode.value) (options.length?target:destination).value = app.destination
