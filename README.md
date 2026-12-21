@@ -79,6 +79,12 @@ For UI changes, check desktop and mobile widths, keyboard navigation and reduced
 
 Edit source files directly. The build regenerates `dist/`. Keep credentials, local notes, demo state and private uploads out of Git. To enable the repository’s staged-file check, run `git config core.hooksPath .githooks`.
 
+## License
+
+The source code for Vishant OS is available under the [MIT License](LICENSE).
+
+The MIT License excludes my personal photos, résumé, branding, logos and original portfolio content. If you use Vishant OS for your own site, replace these materials with your own. Third-party assets remain subject to their respective licenses.
+
 ---
 
 [☕ Buy me a coffee](https://payments.vishant.me/) — Powered by my own self-hosted UPI payment verification system.
