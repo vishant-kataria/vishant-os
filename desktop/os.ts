@@ -104,6 +104,34 @@ function tile(id: AppId) {
   applyIcon(el,apps[id].icon_image)
   return el
 }
+// Keep the label outside the scrollable dock so it cannot be clipped.
+const launchTip = node('div','','launch-tip')
+launchTip.setAttribute('aria-hidden','true')
+launchTip.hidden = true
+document.body.append(launchTip)
+let tipTarget: HTMLElement | undefined
+function hideTip() {
+  launchTip.hidden = true
+  tipTarget = undefined
+}
+function positionTip() {
+  if (!tipTarget) return
+  const rect = tipTarget.getBoundingClientRect()
+  const inDock = dock.contains(tipTarget)
+  const bounds = inDock ? dock.getBoundingClientRect() : rect
+  const w = launchTip.offsetWidth, h = launchTip.offsetHeight
+  const edge = inDock ? document.body.dataset.position : rect.top > h+18 ? 'bottom' : 'top'
+  let x = rect.left + (rect.width-w)/2, y = rect.top + (rect.height-h)/2
+  if (edge==='left') x = bounds.right+10
+  else if (edge==='right') x = bounds.left-w-10
+  else if (edge==='top') y = bounds.bottom+10
+  else y = bounds.top-h-10
+  launchTip.style.left = Math.max(6,Math.min(x,innerWidth-w-6))+'px'
+  launchTip.style.top = Math.max(6,Math.min(y,innerHeight-h-6))+'px'
+}
+dock.addEventListener('scroll',positionTip)
+window.addEventListener('resize',positionTip)
+window.addEventListener('blur',hideTip)
 function shortcut(id: AppId, compact=false) {
   const app = apps[id]
   const { name } = app
@@ -111,32 +139,27 @@ function shortcut(id: AppId, compact=false) {
   el.className = 'launch'
   if (app.mode === 'window') el.dataset.app = app.panel
   el.setAttribute('aria-label',name)
-  if (id==='pay' && app.mode==='external' && app.url===fallback.pay.url) {
-    const tip=node('span','Powered by Vishant Payment','coffee-tip')
-    tip.setAttribute('aria-hidden','true')
-    el.setAttribute('aria-description',tip.textContent!)
-    tip.popover='manual'
-    const hide=()=>{ if(tip.isConnected) tip.hidePopover() }
-    const show=()=>{
-      const rect=el.getBoundingClientRect()
-      tip.showPopover()
-      const x=rect.left+(rect.width-tip.offsetWidth)/2
-      tip.style.left=Math.max(6,Math.min(x,innerWidth-tip.offsetWidth-6))+'px'
-      tip.style.top=(rect.top>tip.offsetHeight+16?rect.top-tip.offsetHeight-12:rect.bottom+10)+'px'
+  const credit = id==='pay' && app.mode==='external' && app.url===fallback.pay.url ? 'Powered by Vishant Payment' : ''
+  if (credit) el.setAttribute('aria-description',credit)
+  if (compact || credit) {
+    const show = () => {
+      tipTarget = el
+      launchTip.textContent = compact ? name : credit
+      if (compact && credit) launchTip.append(node('small',credit))
+      launchTip.hidden = false
+      positionTip()
     }
-    el.append(tip)
-    el.addEventListener('mouseenter',show)
-    el.addEventListener('mouseleave',hide)
-    el.addEventListener('focus',show)
-    el.addEventListener('blur',hide)
-    el.addEventListener('click',hide)
-    el.addEventListener('keydown',e=>{if(e instanceof KeyboardEvent && e.key==='Escape')hide()})
-  } else el.title=name
+    const hide = () => { if (tipTarget===el) hideTip() }
+    el.onpointerenter = e => { if (e.pointerType!=='touch') show() }
+    el.onfocus = () => { if (el.matches(':focus-visible')) show() }
+    el.onpointerleave = el.onblur = el.onclick = hide
+  } else el.title = name
   const caption = compact && id==='pay' && name==='Buy me a coffee' ? 'Coffee' : name
   el.append(tile(id),node('span',caption,'caption'))
   return el
 }
 function renderDock() {
+  hideTip()
   const pinned: AppId[]=['apps',...prefs.order.filter(id=>!prefs.hidden.includes(id)),'settings']
   dock.replaceChildren(...pinned.map(id=>shortcut(id,true)))
 }
@@ -238,6 +261,7 @@ $('#handle').ondblclick=e=>{
   if(e.target instanceof Element && !e.target.closest('button,a'))toggleSize()
 }
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && tipTarget) { hideTip(); return }
   if(panel.hidden) return
   if(e.key==='Escape') {
     if(panel.classList.contains('maximized')&&!mobile.matches)maximize(false)
