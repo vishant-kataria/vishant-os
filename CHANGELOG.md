@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.0.6 — Dock app labels · 2026-12-26
+
+- Hover over a dock icon or use Tab to see the app name before opening it. Press Escape to dismiss the label.
+- Labels follow pinned apps on all four sides of the desktop. The Buy me a coffee label also shows the Vishant Payment credit.
+
 ## v1.3.0.5 — Portfolio header icons · 2026-12-20
 
 - Email, LinkedIn and GitHub appear alongside the coffee and sound controls on first render.
