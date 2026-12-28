@@ -2,6 +2,7 @@
   "name": "vishant-os",
   "private": true,
   "scripts": {
+    "tracker:password": "node scripts/tracker-password.mjs",
     "build": "node scripts/build-site.mjs",
     "typecheck": "tsc --noEmit",
     "dev": "npm run build && node --env-file=.env.local scripts/local-server.mjs",

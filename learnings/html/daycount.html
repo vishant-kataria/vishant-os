@@ -80,6 +80,18 @@
       ⬇ Go Down
     </button>
 
-    <script src="../java/script.js?v=3" defer></script>
+    <dialog id="tracker-dialog" aria-labelledby="tracker-title">
+      <form id="tracker-login">
+        <strong id="tracker-title">Unlock editing</strong>
+        <p>Use your tracker password to edit for 30 minutes.</p>
+        <label for="tracker-password">Tracker password</label>
+        <input id="tracker-password" type="password" autocomplete="current-password" required maxlength="200" autofocus />
+        <p id="tracker-error" role="alert"></p>
+        <button type="button" id="tracker-cancel">Cancel</button>
+        <button type="submit">Unlock</button>
+      </form>
+    </dialog>
+    <button type="button" hidden id="tracker-lock">Lock now</button>
+    <script src="../java/script.js?v=4" defer></script>
   </body>
 </html>

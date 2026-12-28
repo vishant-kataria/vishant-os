@@ -11,13 +11,12 @@ test('tracker and project reads use separate connections and fail closed', async
     return {ok:true, json:async () => ({rows:[]})};
   });
   await api('/api/days', {});
-  await api('/api/day', {date:'2026-01-01', field:'weights', value:'70'});
+  await assert.rejects(api('/api/day', {}), /Unknown operation/);
   assert.deepEqual(calls.map(([db]) => db), [
-    process.env.DATABASE_URL, process.env.DATABASE_URL
+    process.env.DATABASE_URL
   ]);
-  assert.match(calls[1][1], /public\.site_append_day/);
   delete process.env.PROJECTS_READ_DATABASE_URL;
   await assert.rejects(api('/api/contact', {}), /Unknown operation/);
   await assert.rejects(api('/api/projects', {}), /Missing database configuration/);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 1);
 });

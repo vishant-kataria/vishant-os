@@ -8,12 +8,14 @@ Keep credentials out of source control and browser code.
 | Setting | Login | Access |
 | --- | --- | --- |
 | CONTACT_DATABASE_URL | site_contact | Insert contact form fields |
-| DATABASE_URL (production) | site_tracker | Read dates and append one measurement |
-| DATABASE_URL (local only) | site_tracker_local | Also clear drinks or weights |
+| DATABASE_URL (production) | site_tracker | Read dates and edit through authenticated tracker sessions |
+| DATABASE_URL (local only) | site_tracker_local | Same tracker session requirements |
 | PROJECTS_READ_DATABASE_URL | site_projects_read | Read public data and call the rate-limited guestbook function |
 | PROJECTS_DATABASE_URL | site_projects_admin | Edit projects and portfolio content, moderate letters and manage sessions |
 
-Apply tracker.sql to the contact and tracker database and projects.sql to
+Set TRACKER_SCRYPT using `npm run tracker:password`. Without it, editing is disabled.
+
+Apply tracker.sql and then tracker-unlock.sql to the contact and tracker database and projects.sql to
 the projects database after the [admin schema](../auth/schema.sql). Set the four runtime variables
 before deploying. Never publish the local tracker login. The public routes
 require their own connections and do not fall back to admin credentials.

@@ -24,7 +24,7 @@ export async function queryDatabase(databaseUrl, query, params = []) {
 }
 
 export async function api(path, data) {
-  const databaseUrl = path === '/api/day' || path === '/api/days' ? process.env.DATABASE_URL
+  const databaseUrl = path === '/api/days' ? process.env.DATABASE_URL
     : process.env.PROJECTS_READ_DATABASE_URL;
   const sql = (query, params) => queryDatabase(databaseUrl, query, params);
   switch (path) {
@@ -54,14 +54,7 @@ export async function api(path, data) {
           description, tags, ...(preview?{preview}:{}) };
       });
     }
-    case '/api/days': return sql('SELECT date::text, drinks, weights FROM daycount_entries ORDER BY date');
-    case '/api/day': {
-      const column = { drinks: 'drinks', weights: 'weights' }[data.field];
-      if (!['drinks','weights'].includes(column)) throw Error('Invalid field');
-      if (data.clear) return sql(`UPDATE daycount_entries SET ${column}='[]'::jsonb WHERE date=$1`, [data.date]);
-      await sql('SELECT public.site_append_day($1::date,$2::text,$3::text)', [data.date,column,data.value]);
-      return [];
-    }
+    case '/api/days': return sql('SELECT date::text, drinks, weights FROM daycount_entries WHERE date BETWEEN DATE \'2025-06-19\' AND (now() AT TIME ZONE \'Asia/Kolkata\')::date ORDER BY date');
     default: throw Error('Unknown operation');
   }
 }

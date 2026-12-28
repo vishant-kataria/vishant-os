@@ -20,7 +20,7 @@ function configuredSecrets() {
         const secret = JSON.parse(value)?.secret;
         if (typeof secret === 'string') values.push(secret);
       } catch {}
-    } else if (/^(CRON_SECRET|PROJECTS_ADMIN_SCRYPT|PROJECTS_ADMIN_PASSWORD_HASH)$/.test(key)) {
+    } else if (/^(TRACKER_SCRYPT|CRON_SECRET|PROJECTS_ADMIN_SCRYPT|PROJECTS_ADMIN_PASSWORD_HASH)$/.test(key)) {
       values.push(value);
     }
   }

@@ -1,3 +1,4 @@
+import { tracker } from '../server/tracker.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -69,7 +70,11 @@ http.createServer(async (req, res) => {
         req.body = text;
         return handleContact(req, res, true);
       }
-      const result = await api(path, JSON.parse(text));
+      req.body = JSON.parse(text);
+      if (['/api/day','/api/tracker-unlock','/api/tracker-lock','/api/tracker-status'].includes(path)) {
+        return tracker(req,res,path.slice(5),true);
+      }
+      const result = await api(path, req.body);
       res.writeHead(200, {'Content-Type':'application/json'}).end(JSON.stringify(result));
     } catch { res.writeHead(400).end('Request failed'); }
     return;

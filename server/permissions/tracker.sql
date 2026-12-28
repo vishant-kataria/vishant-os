@@ -5,9 +5,8 @@ GRANT INSERT (first_name,last_name,phone_number,favorite_decade,country,food,pet
 GRANT USAGE ON SEQUENCE public.contact_messages_id_seq TO site_contact;
 
 GRANT SELECT (date,drinks,weights) ON public.daycount_entries TO site_tracker, site_tracker_local;
-GRANT UPDATE (drinks,weights) ON public.daycount_entries TO site_tracker_local;
 
--- Hosted callers can append, but cannot overwrite or clear a date.
+-- Legacy helper. Runtime roles must use tracker-unlock.sql instead.
 CREATE OR REPLACE FUNCTION public.site_append_day(day_key date, field_name text, entry text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $append$
 BEGIN
@@ -26,4 +25,4 @@ BEGIN
 END;
 $append$;
 REVOKE ALL ON FUNCTION public.site_append_day(date,text,text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.site_append_day(date,text,text) TO site_tracker, site_tracker_local;
+REVOKE EXECUTE ON FUNCTION public.site_append_day(date,text,text) FROM site_tracker, site_tracker_local;

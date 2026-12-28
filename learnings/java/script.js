@@ -74,12 +74,13 @@ function updateDaySuggestions() {
 // Call once on load
 updateDaySuggestions();
 
-// Load list from Firestore or generate fresh
+// Merge the public measurements into the daily history.
 let entries = [];
 
 // Build a map for quick lookup and merging
-const entryMap = {};
+
 function buildEntryMapAndFill() {
+  const entryMap = {};
   entries.forEach((entry) => {
     const key = entry.date.trim().toLowerCase();
     if (!entryMap[key]) {
@@ -129,12 +130,7 @@ async function loadEntries() {
     buildEntryMapAndFill();
     renderList();
 }
-async function saveDay(date, field, value, clear = false) {
-  const day = new Date(date);
-  const iso = [day.getFullYear(), String(day.getMonth()+1).padStart(2,'0'), String(day.getDate()).padStart(2,'0')].join('-');
-  await api('day', {date: iso, field, value, clear});
-}
-loadEntries();
+loadEntries().catch(() => {});
 
 const olList = document.querySelector("ol");
 function renderList() {
@@ -726,10 +722,7 @@ const weightButtonRow = document.createElement("div");
 weightButtonRow.className = "button-row";
 weightButtonRow.appendChild(addWeightBtn);
 weightButtonRow.appendChild(clearWeightBtn);
-if (!['127.0.0.1', 'localhost'].includes(location.hostname)) {
-  clearBtn.remove();
-  clearWeightBtn.remove();
-}
+
 weightGroup.appendChild(weightButtonRow);
 
 // Add forms below
@@ -748,101 +741,126 @@ addContainer.style.alignItems = "flex-start";
 addContainer.style.gap = "3em";
 addContainer.style.width = "100%";
 
-// --- Re-attach event handlers after DOM re-structure ---
-// Add Button
-addBtn.onclick = function () {
-  updateDaySuggestions();
-  addForm.style.display =
-    addForm.style.display === "none" ? "inline-block" : "none";
-};
-addForm.onsubmit = async function (e) {
-  e.preventDefault();
-  const dayNum = document.getElementById("day-input").value.trim();
-  const drink = document.getElementById("water-input").value.trim();
-  if (drink && dayNum) {
-    const dateStr = formatDate(getDateFromDay(dayNum));
-    let entry = entries.find((e) => e.date === dateStr);
-    if (entry) {
-      entry.drinks.push(drink);
-    } else {
-      entry = { date: dateStr, drinks: [drink], weights: [] };
-      entries.push(entry);
-      entries.sort((a, b) => new Date(a.date) - new Date(b.date));
-    }
-    await saveDay(dateStr, 'drinks', drink);
-    renderList();
-    addForm.style.display = "none";
-    document.getElementById("water-input").value = "";
-    document.getElementById("day-input").value = "";
+// Reading and graphing stay public. Only the server can grant an edit session.
+const dialog = document.getElementById("tracker-dialog");
+const login = document.getElementById("tracker-login");
+const password = document.getElementById("tracker-password");
+const errorText = document.getElementById("tracker-error");
+const lock = document.getElementById("tracker-lock");
+addContainer.after(lock);
+const controls = [
+  [addBtn, addForm, "drinks", "water-input"],
+  [clearBtn, clearForm, "drinks"],
+  [addWeightBtn, addWeightForm, "weights", "add-weight-input"],
+  [clearWeightBtn, clearWeightForm, "weights"],
+];
+let expiryTimer;
+let pendingForm;
+const channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("daycount-lock") : null;
+
+async function editApi(action, data = {}) {
+  const response = await fetch("/api/" + action, {
+    method: "POST", headers: {"Content-Type":"application/json", "X-Tracker":"1"},
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    const messages = {
+      400: "Check the day number and measurement. Use numbers such as 0.5 or 70.5.",
+      401: action === "day" ? "Editing expired. Unlock to continue." : "Incorrect tracker password.",
+      429: "Too many attempts. Wait five minutes and try again.",
+      503: "Editing is unavailable. Check the tracker setup or try again later.",
+    };
+    throw Object.assign(new Error(messages[response.status] || "Request failed. Please try again."), {status:response.status});
   }
-};
-// Add Weight Button
-addWeightBtn.onclick = function () {
+  return response.json();
+}
+
+function session(seconds) {
+  clearTimeout(expiryTimer);
+  lock.hidden = !seconds;
+  if (seconds) expiryTimer = setTimeout(() => session(0), seconds * 1000);
+  else controls.forEach(([,form]) => { form.style.display = "none"; });
+}
+async function refreshSession() {
+  const {seconds} = await editApi("tracker-status");
+  session(seconds);
+  return seconds;
+}
+if (channel) channel.onmessage = () => refreshSession().catch(() => session(0));
+window.addEventListener("pageshow", () => refreshSession().catch(() => session(0)));
+function askPassword(form) {
+  pendingForm = form;
+  errorText.textContent = "";
+  dialog.showModal();
+  password.focus();
+}
+function showForm(form) {
   updateDaySuggestions();
-  addWeightForm.style.display =
-    addWeightForm.style.display === "none" ? "inline-block" : "none";
+  form.style.display = "inline-block";
+  form.querySelector("input").focus();
+}
+document.getElementById("tracker-cancel").onclick = () => dialog.close();
+dialog.onclose = () => login.reset();
+dialog.oncancel = event => {
+  if (login.querySelector("button[type=submit]").disabled) event.preventDefault();
 };
-addWeightForm.onsubmit = async function (e) {
-  e.preventDefault();
-  const dayNum = document.getElementById("add-weight-day-input").value.trim();
-  const weight = document.getElementById("add-weight-input").value.trim();
-  if (weight && dayNum) {
-    const dateStr = formatDate(getDateFromDay(dayNum));
-    let entry = entries.find((e) => e.date === dateStr);
-    if (entry) {
-      if (!entry.weights) entry.weights = [];
-      entry.weights.push(weight);
-    } else {
-      entry = { date: dateStr, drinks: [], weights: [weight] };
-      entries.push(entry);
-      entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+login.onsubmit = async event => {
+  event.preventDefault();
+  const submit = login.querySelector("button[type=submit]");
+  document.getElementById("tracker-cancel").disabled = submit.disabled = true;
+  errorText.textContent = "Checking…";
+  try {
+    const {seconds} = await editApi("tracker-unlock", {password:password.value});
+    session(seconds);
+    channel?.postMessage("changed");
+    if (dialog.open) {
+      dialog.close();
+      showForm(pendingForm);
     }
-    await saveDay(dateStr, 'weights', weight);
-    renderList();
-    addWeightForm.style.display = "none";
-    document.getElementById("add-weight-input").value = "";
-    document.getElementById("add-weight-day-input").value = "";
-  }
+  } catch (error) {
+    errorText.textContent = error.message;
+    password.select();
+  } finally { document.getElementById("tracker-cancel").disabled = submit.disabled = false; }
 };
-// Clear Button
-clearBtn.onclick = function () {
-  updateDaySuggestions();
-  clearForm.style.display =
-    clearForm.style.display === "none" ? "inline-block" : "none";
+lock.onclick = async () => {
+  try {
+    await editApi("tracker-lock");
+    session(0);
+    channel?.postMessage("changed");
+  } catch (error) { alert("Unable to lock. " + error.message); }
 };
-clearForm.onsubmit = async function (e) {
-  e.preventDefault();
-  const dayNum = document.getElementById("clear-day-input").value.trim();
-  if (dayNum) {
-    const dateStr = formatDate(getDateFromDay(dayNum));
-    let entry = entries.find((e) => e.date === dateStr);
-    if (entry) {
-      entry.drinks = [];
-      await saveDay(dateStr, 'drinks', null, true);
-      renderList();
+
+for (const [button, form, field, inputId] of controls) {
+  button.onclick = async () => {
+    if (form.style.display !== "none") { form.style.display = "none"; return; }
+    button.disabled = true;
+    try {
+      if (await refreshSession()) showForm(form);
+      else if (!dialog.open) askPassword(form);
+    } catch (error) { alert(error.message); }
+    finally { button.disabled = false; }
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const submit = form.querySelector("button");
+    if (submit.disabled) return;
+    const day = Number(form.querySelector("input").value);
+    if (!Number.isInteger(day) || day < 1 || day > getDaySuggestions().length) {
+      alert("Choose a day from the list.");
+      return;
     }
-    clearForm.style.display = "none";
-    document.getElementById("clear-day-input").value = "";
-  }
-};
-// Clear Weight Button
-clearWeightBtn.onclick = function () {
-  updateDaySuggestions();
-  clearWeightForm.style.display =
-    clearWeightForm.style.display === "none" ? "inline-block" : "none";
-};
-clearWeightForm.onsubmit = async function (e) {
-  e.preventDefault();
-  const dayNum = document.getElementById("clear-weight-day-input").value.trim();
-  if (dayNum) {
-    const dateStr = formatDate(getDateFromDay(dayNum));
-    let entry = entries.find((e) => e.date === dateStr);
-    if (entry && entry.weights) {
-      entry.weights = [];
-      await saveDay(dateStr, 'weights', null, true);
-      renderList();
-    }
-    clearWeightForm.style.display = "none";
-    document.getElementById("clear-weight-day-input").value = "";
-  }
-};
+    const date = getDateFromDay(day).toISOString().slice(0,10);
+    const value = inputId ? document.getElementById(inputId).value.trim() : null;
+    if (!inputId && !confirm("Clear all " + (field === "drinks" ? "water" : "weight") + " entries for " + date + "?")) return;
+    submit.disabled = true;
+    try {
+      await editApi("day", {date,field,value,clear:!inputId});
+      form.reset();
+      form.style.display = "none";
+      await loadEntries();
+    } catch (error) {
+      if (error.status === 401) { session(0); askPassword(form); }
+      else alert(error.message);
+    } finally { submit.disabled = false; }
+  };
+}
