@@ -1,7 +1,10 @@
 import {isWebp} from './catalog.js'
 
 declare global {
-  interface Window { studioRequest?:Promise<Response|null> }
+  interface Window {
+    studioRequest?:Promise<Response|null>
+    desktopState?:{apps:unknown;studio:unknown;projects?:unknown}
+  }
 }
 const local='/desktop/wallpapers/'
 const compact=matchMedia('(max-width:740px)')
@@ -60,13 +63,15 @@ export const walls = new Map([
 ])
 export const localId = 'local:photo'
 
+async function fetchStudio(){
+  const request=window.studioRequest
+  delete window.studioRequest
+  const response=await (request??fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(8000)}))
+  if(response?.ok)return response.json()
+}
 export async function publishedWallpaper(){
   try {
-    const request=window.studioRequest
-    delete window.studioRequest
-    const response=await (request??fetch('/api/studio',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(8000)}))
-    if(!response?.ok) return undefined
-    const {settings:s,wallpapers}=await response.json()
+    const {settings:s,wallpapers}=window.desktopState?.studio ?? await fetchStudio()
     for(const w of wallpapers) {
       if(w?.visible===true && typeof w.id==='string' && w.id!==localId && !walls.has(w.id) &&
         typeof w.name==='string' && (isWebp(w.image) ||

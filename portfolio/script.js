@@ -56,9 +56,7 @@ async function load() {
     if (!data) throw new Error('Reopen preview from Manage Portfolio.');
     return { data, letters: [] };
   }
-  const result = await post('portfolio', {}).catch(() => ({}));
-  if (!result.data) result.data = await (await fetch('/portfolio/defaults.json')).json();
-  return result;
+  return JSON.parse($('#page-state').textContent);
 }
 
 function imageURL(src) {
@@ -452,7 +450,7 @@ function enableMusic() {
 }
 
 function render({ data, letters, siteKey }) {
-  renderIntro(data);
+  if (preview) renderIntro(data);
   const sections = {
     about: renderAbout, work: renderWork, life: renderLife, notes: renderNotes, guestbook: renderGuestbook
   };

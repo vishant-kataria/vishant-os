@@ -10,12 +10,12 @@ export function githubLink(value) {
     !url.search && !url.hash ? link : null;
 }
 
-export async function queryDatabase(databaseUrl, query, params = []) {
+export async function queryDatabase(databaseUrl, query, params = [], signal) {
   if (!databaseUrl) throw Error('Missing database configuration');
   const host = new URL(databaseUrl).hostname;
   if (!host.endsWith('.neon.tech')) throw Error('Expected a Neon database');
   const response = await fetch('https://' + host + '/sql', {
-    method: 'POST',
+    method: 'POST', signal,
     headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': databaseUrl },
     body: JSON.stringify({ query, params })
   });
@@ -23,10 +23,10 @@ export async function queryDatabase(databaseUrl, query, params = []) {
   return (await response.json()).rows;
 }
 
-export async function api(path, data) {
+export async function api(path, data, signal) {
   const databaseUrl = path === '/api/days' ? process.env.DATABASE_URL
     : process.env.PROJECTS_READ_DATABASE_URL;
-  const sql = (query, params) => queryDatabase(databaseUrl, query, params);
+  const sql = (query, params) => queryDatabase(databaseUrl, query, params, signal);
   switch (path) {
     case '/api/studio': {
       const row=(await sql('SELECT settings,wallpapers FROM public.published_studio',[]))[0];

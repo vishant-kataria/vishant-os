@@ -6,15 +6,16 @@
 
 Use Node 24 or 26 and npm. Run `npm ci`, then `npm run dev` with the owner's existing private .env.local. Visit http://127.0.0.1:4173/. Run `npm run build` after editing desktop files and refresh. The server reads the compiled desktop from dist and serves legacy pages from their source directories.
 
-For an offline static build no database credentials are needed. Run `npm run typecheck`, `node --test tests/*.test.mjs` and `npm run build`. Keep all environment files private. Never put secrets in desktop code, docs or browser storage.
+The build and tests run offline without database credentials. Run `npm run check` to check types, run tests and build assets. Use `npm run demo` for a local preview with isolated sample data. Keep all environment files private. Never put secrets in desktop code, docs or browser storage.
 
 ## Request flow
 
-    / → index.html → desktop/os.js → desktop/island.js
-                      ↓
-             POST /api/projects → api/website.mjs → server/database.mjs → Neon
-                      ↓
-             /projects/ → Projects Explorer, with editing in /admin/ → Projects
+    /, /projects/, /portfolio/ → api/pages/render.mjs → server/pages.mjs → public Neon views
+    Desktop → open or reopen Explorer → POST /api/projects → api/website.mjs
+
+Vercel bundles the HTML templates with the page function. Keep their paths in `vercel.json` synchronized with `server/pages.mjs`. The build excludes their static copies from `dist/` so they cannot shadow the rewrites. The renderer reads published data with `PROJECTS_READ_DATABASE_URL` on each request. Only templates are reused. HTML uses `private, no-store` so a new request picks up a publication without a rebuild.
+
+The desktop carries apps and Studio settings in an inert JSON script before wallpaper startup. Direct Projects visits include the public list for the first Explorer window. The browser applies device preferences before displaying the dock. If loading fails, the server responds with HTTP 503 and the desktop can retry the public APIs.
 
 - desktop/catalog.ts defines the app catalog and reconciles saved preferences. desktop/os.ts handles the DOM, window lifecycle, search and storage. The single active panel can be minimized. Opening a different app replaces its content. At 740px and below, windows fill the screen.
 - desktop/island.ts draws highlights on a transparent canvas aligned to the cover crop. It pauses on background tabs, reduced motion and Meadow. A new image needs its own effect coordinates or a static fallback.
@@ -31,7 +32,7 @@ Explorer warms up to nine previews and keeps bundled screenshots for outages. Le
 
 ## Portfolio and guestbook
 
-The responsive page in `portfolio/` loads the published document and approved letters from `POST /api/portfolio`. The bundled `defaults.json` is public and supplies the initial content. Keep all sample content and private drafts out of it. Story links use `/portfolio/#story/<id>`. Photos load through `GET /api/portfolio-image?id=<uuid>`.
+The page function and `POST /api/portfolio` share the same public document and approved letters. The function renders the introduction into HTML. The browser uses the embedded data for the remaining sections. The public `defaults.json` supplies content before first publication. Read failures return HTTP 503 with a retry link. Keep private drafts out of defaults. Story links use `/portfolio/#story/<id>`. Photos load through `GET /api/portfolio-image?id=<uuid>`.
 
 `desktop/portfolio-manager.ts` uses the existing authenticated owner console and `POST /projects/api/portfolio` for draft saves, publication, uploads and moderation. Saves check the document revision to detect concurrent edits. The preview opens a same-origin tab with a copy of the editor state in session storage. Its photo requests use the owner-only `/projects/api/portfolio-image` route. Publishing excludes hidden sections, hidden items and individual draft stories on the server.
 
@@ -114,7 +115,7 @@ For rollback, restore the previous known-good production deployment in Vercel, v
 
 ## Projects Explorer (v1.2.0.0)
 
-On 2026-12-18 the Projects database received server/permissions/project-previews.sql followed by server/permissions/project-archive.sql. Both are one-time migrations. Keep the columns, archive entries and row-level security policies intact during application rollback. The public list includes preview availability but omits image bytes. POST /api/preview remains available for older inline images. A null screenshot allows a bundled image for a matching project ID and URL. An empty string explicitly removes it. New projects use folder art until an owner uploads an image. No automatic capture runs on save. The build serves the desktop shell at /projects/ and /projects/index.html. Local instructions and owner APIs remain separate.
+On 2026-12-18 the Projects database received server/permissions/project-previews.sql followed by server/permissions/project-archive.sql. Both are one-time migrations. Keep the columns, archive entries and row-level security policies intact during application rollback. The public list includes preview availability but omits image bytes. POST /api/preview remains available for older inline images. A null screenshot allows a bundled image for a matching project ID and URL. An empty string explicitly removes it. New projects use folder art until an owner uploads an image. No automatic capture runs on save. The page function serves the desktop shell at /projects/ and /projects/index.html. Local instructions and owner APIs remain separate.
 
 All Projects contains active entries. Featured is an active subset. In development and Recycle Bin are public separate sections. Hidden entries stay out of the public list, detail and screenshot APIs. Archive keeps setup fields and links but suppresses demo destinations. The dock and Explorer share the same archive. HTML Lab has an explicit Open webpage link to /learnings/. Its public source and the downloader repository are available in Quick Look.
 

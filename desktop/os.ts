@@ -37,11 +37,14 @@ function refreshPreferences() {
 }
 async function loadCatalog(){
   try {
-    const response = await fetch('/api/apps',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(6000)})
-    if(!response.ok) return
-    apps = fromPublished(await response.json(),fallback)
+    let data=window.desktopState?.apps
+    if(data===undefined){
+      const response = await fetch('/api/apps',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(6000)})
+      if(!response.ok) return
+      data=await response.json()
+    }
+    apps = fromPublished(data,fallback)
   } catch { return } // Keep the bundled catalog when offline.
-  refreshPreferences()
 }
 async function loadStudio(){
   const s=await publishedWallpaper()
@@ -76,7 +79,6 @@ async function loadPhoto(){
     const image=await photoStore()
     if(image && /^data:image\/(webp|png);base64,[a-z0-9+/]+=*$/i.test(image)){
       walls.set(localId,{name:'My photo',image})
-      refreshPreferences()
     }
   }catch{ /* Storage may be disabled in private browsing. */ }
 }
@@ -309,7 +311,7 @@ async function settings(){
   restorePreview=undefined
   const loading=node('p','Loading preferences…')
   content.append(loading)
-  await ready
+  await Promise.all([ready, storedPhoto])
   if(!loading.isConnected) return
   loading.remove()
   content.append($<HTMLTemplateElement>('#settingsView').content.cloneNode(true))
@@ -444,12 +446,14 @@ async function settings(){
 function clock(){
   $('time').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})
 }
-renderDock()
-const background=Promise.all([loadStudio(),previewDefaults?undefined:loadPhoto()]).then(()=>{
+// Resolve the published catalog and preferences before painting a single dock.
+// IndexedDB is only on the critical path for a visitor using a local photo.
+const storedPhoto=previewDefaults ? undefined : loadPhoto()
+const usesPhoto=saved && typeof saved==='object' && 'wall' in saved && saved.wall===localId
+const ready=Promise.all([loadCatalog(),loadStudio(),usesPhoto?storedPhoto:undefined]).then(()=>{
   wallpaperReady=true
   refreshPreferences()
 })
-const ready=Promise.all([loadCatalog(),background])
 if(location.hash==='#bin')show('bin',$('.projects'))
 else if(/^\/projects(?:\/index\.html|\/)?$/.test(location.pathname)||location.hash==='#projects'||new URLSearchParams(location.search).get('view')==='projects')show('projects',$('.projects'))
 clock()

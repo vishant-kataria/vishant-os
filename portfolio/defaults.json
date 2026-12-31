@@ -1,10 +1,10 @@
 {
   "intro": {
-    "name": "Vishant Kataria",
+    "name": "Vishant",
     "greeting": "こんにちは、ヴィシャントです。",
     "title": "hi, I’m Vishant.",
     "line1": "Computer science at Lovely Professional University.",
-    "line2": "I build websites and teach programming.",
+    "line2": "I build websites and turn random ideas into projects.",
     "image": "/portfolio/tree.svg"
   },
   "about": {

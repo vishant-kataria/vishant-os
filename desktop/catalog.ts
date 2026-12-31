@@ -65,7 +65,7 @@ export function createCatalog(resume: string) {
       mode: 'external', url: 'https://payments.vishant.me/'
     },
     bin: {
-      name: 'Recycle Bin', icon: 'bin', color: 'lav', order: 40, visible: true, pinned: true,
+      name: 'Recycle Bin', icon: 'bin', color: 'lav', order: 40, visible: true, pinned: false,
       mode: 'window', panel: 'bin'
     },
     settings: {
@@ -73,7 +73,7 @@ export function createCatalog(resume: string) {
       mode: 'window', panel: 'settings'
     },
     about: {
-      name: 'About', icon: 'about', color: 'pink', order: 60, visible: true, pinned: false,
+      name: 'Portfolio', icon: 'about', color: 'pink', order: 60, visible: true, pinned: true,
       mode: 'page', url: '/portfolio/'
     },
     resume: {

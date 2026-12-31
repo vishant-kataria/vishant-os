@@ -30,7 +30,7 @@ For the **connected site**, configure a private `.env.local` using the [server g
 | Area | Start here | What happens |
 | --- | --- | --- |
 | Desktop `/` | [Shell](index.html) · [Controller](desktop/os.ts) · [Catalog](desktop/catalog.ts) | Renders the launcher and dock, loads published apps and reconciles browser preferences. |
-| Projects `/projects/` | [Explorer](desktop/explorer.ts) · [Editor](desktop/project-manager.ts) | The desktop opens Explorer with search, filters, Quick Look and Recycle Bin. The build generates the production entry from the desktop shell. |
+| Projects `/projects/` | [Explorer](desktop/explorer.ts) · [Editor](desktop/project-manager.ts) | The [page renderer](server/pages.mjs) includes the published project list on direct visits. Explorer opens with search, filters, Quick Look and Recycle Bin. |
 | Portfolio `/portfolio/` | [Page](portfolio/index.html) · [Renderer](portfolio/script.js) · [Styles](portfolio/style.css) | Loads published sections, stories, photos and approved letters. [Defaults](portfolio/defaults.json) supply initial content before first publication. |
 | Owner console `/admin/` | [Shell](admin/index.html) · [Console](desktop/console.ts) · [Owner API client](desktop/owner-api.ts) | Sign-in, session controls, app management, Projects, Studio and [Manage Portfolio](desktop/portfolio-manager.ts). |
 | CV `/api/cv` | [Portfolio API](server/portfolio.mjs) · [Store](server/portfolio-store.mjs) | The desktop and portfolio open the same inline PDF. **Manage Portfolio → Welcome → CV** replaces it immediately on confirmation, independently of drafts. |
@@ -43,6 +43,8 @@ For the **connected site**, configure a private `.env.local` using the [server g
 flowchart LR
   Browser -->|pages and assets| Vercel
   Vercel --> Static["dist/"]
+  Vercel -->|Home, Projects, Portfolio| Pages["api/pages/render.mjs"]
+  Pages --> DB
   Vercel -->|/api/*| Public["api/website.mjs"]
   Vercel -->|/projects/api/*| Owner["api/project-admin.mjs"]
   Owner --> Auth["server/auth/"]

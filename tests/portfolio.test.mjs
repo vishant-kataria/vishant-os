@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import { managePortfolio, publicPortfolio, validatePortfolio } from '../server/portfolio.mjs';
 import { createDemoStore, demoApi } from '../server/portfolio-demo.mjs';
 import { admin } from '../server/auth/admin.mjs';
+import { portfolioHTML } from '../server/pages.mjs';
 
 test('portfolio contact links are available before the API responds', () => {
-  const html = readFileSync('portfolio/index.html', 'utf8');
+  const html = portfolioHTML({data:null,letters:[]});
   const { social } = JSON.parse(readFileSync('portfolio/defaults.json', 'utf8'));
   for (const id of ['email', 'linkedin', 'github']) {
     const tag = html.match(new RegExp('<a id="' + id + '"[^>]*>'))[0];

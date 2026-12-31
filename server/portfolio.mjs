@@ -178,6 +178,14 @@ async function verifyGuestbook(host, token) {
   if (result?.success !== true || result.action !== 'guestbook' || result.hostname !== host) throw rejected;
 }
 
+// Both the HTML renderer and the JSON endpoint use the same public projection.
+export async function readPublicPortfolio(host, demo, isolated = !!demo, signal) {
+  const store = demo || portfolioStore((q,p) => queryDatabase(process.env.PROJECTS_READ_DATABASE_URL,q,p,signal));
+  const {data,letters} = await store.load(false);
+  return {data:withContacts(data), letters:visible(data,'guestbook') ? letters : [],
+    siteKey: isolated ? false : guestbookSiteKey(host)};
+}
+
 export async function publicPortfolio(req,res,action,demo,local=false) {
   const reply = (status,data) => {
     res.statusCode = status;
@@ -214,9 +222,7 @@ export async function publicPortfolio(req,res,action,demo,local=false) {
     if (Buffer.byteLength(JSON.stringify(req.body ?? null)) > 4096) throw fail(413,'Request too large.');
     const isolated = local && !!demo;
     if (action === 'portfolio') {
-      const {data,letters} = await store.load(false);
-      return reply(200,{data:withContacts(data),letters:visible(data,'guestbook') ? letters : [],
-        siteKey: isolated ? false : guestbookSiteKey(req.headers.host)});
+      return reply(200,await readPublicPortfolio(req.headers.host,demo,isolated));
     }
     if (action !== 'letter') throw fail(404,'Unknown route.');
     const input = req.body;

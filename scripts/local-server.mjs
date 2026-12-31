@@ -15,6 +15,7 @@ import { api,queryDatabase } from '../server/database.mjs';
 import {serveWallpaper} from '../server/studio.mjs';
 import { handleContact } from '../server/contact.mjs';
 import { publicPortfolio } from '../server/portfolio.mjs';
+import { renderPage } from '../server/pages.mjs';
 
 import { admin } from '../server/auth/admin.mjs';
 
@@ -27,6 +28,12 @@ http.createServer(async (req, res) => {
   if (req.headers.host !== address) return res.writeHead(403).end();
   const path = new URL(req.url, origin).pathname;
   req.query=Object.fromEntries(new URL(req.url,origin).searchParams);
+  const page = /^\/(?:(portfolio|projects)(?:\/index\.html|\/)?|index\.html)?$/.exec(path);
+  if (page) return renderPage(req,res,page[1] || 'home',demo ? {demo:preview,read:demo.demoRead} : {});
+  if (req.method === 'GET' && (path === '/robots.txt' || path === '/sitemap.xml')) {
+    const content = await readFile(new URL('../dist'+path,import.meta.url));
+    return res.writeHead(200,{'Content-Type':path.endsWith('.xml')?'application/xml':'text/plain'}).end(content);
+  }
   const publicRoute = ['/api/contacts','/api/cv','/api/portfolio','/api/portfolio-image','/api/letter'].includes(path);
   if (publicRoute || (demo && (path.startsWith('/api/') || path.startsWith('/projects/api/')))) {
     const chunks = [];

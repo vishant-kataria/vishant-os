@@ -6,7 +6,7 @@ Start with the [site map and quick start](README.md). Read the relevant feature 
 
 - **Edit published content** in Admin. Editing `portfolio/defaults.json` changes the fallback. It does not overwrite a published Neon document.
 - **Change a desktop app** in `desktop/catalog.ts` and check the published row. Keep app IDs stable because visitors save preferences by ID. Add a matching test for launch behavior.
-- **Change Projects** in `desktop/explorer.ts` or `desktop/project-manager.ts`. Keep public filtering in the server queries. The production Projects page is generated during the build.
+- **Change Projects** in `desktop/explorer.ts` or `desktop/project-manager.ts`. Keep public filtering in the server queries. The page function in `server/pages.mjs` includes published projects on direct visits.
 - **Change an API** in the appropriate handler and service. Check the equivalent route in `scripts/local-server.mjs`. Update tests, permissions and docs together.
 - **Change storage** using a reviewed migration on a separate database first. Keep private image files and database records backed up together.
 

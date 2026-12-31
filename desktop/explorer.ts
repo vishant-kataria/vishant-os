@@ -235,9 +235,15 @@ export async function projects(content:HTMLElement,bin=false){
   }
   render()
   try{
-    const res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(9000)})
-    if(!res.ok)throw Error()
-    const data=await res.json()
+    let data=window.desktopState?.projects
+    if(data!==undefined){
+      // Reopening Explorer should pick up later publications.
+      delete window.desktopState?.projects
+    }else{
+      const res=await fetch('/api/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(9000)})
+      if(!res.ok)throw Error()
+      data=await res.json()
+    }
     if(!Array.isArray(data))throw Error()
     rows=data.filter(p=>p&&typeof p.name==='string'&&/^\d+$/.test(String(p.id))&&
       ['active','development','archived'].includes(p.status??'active'))

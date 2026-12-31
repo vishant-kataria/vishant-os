@@ -1,6 +1,11 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/pages/render.mjs": {
+      "includeFiles": "{index.html,portfolio/index.html,portfolio/defaults.json}"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
@@ -79,6 +84,14 @@
     }
   ],
   "rewrites": [
+    { "source": "/", "destination": "/api/pages/render?page=home" },
+    { "source": "/index.html", "destination": "/api/pages/render?page=home" },
+    { "source": "/portfolio", "destination": "/api/pages/render?page=portfolio" },
+    { "source": "/portfolio/", "destination": "/api/pages/render?page=portfolio" },
+    { "source": "/portfolio/index.html", "destination": "/api/pages/render?page=portfolio" },
+    { "source": "/projects", "destination": "/api/pages/render?page=projects" },
+    { "source": "/projects/", "destination": "/api/pages/render?page=projects" },
+    { "source": "/projects/index.html", "destination": "/api/pages/render?page=projects" },
     {
       "source": "/link-tree",
       "destination": "https://link-tree-dtfm.vercel.app/link-tree"

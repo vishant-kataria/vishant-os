@@ -6,8 +6,9 @@ const apps = createCatalog('https://example.org/resume')
 const {favorites, drawer} = launcherIds(apps)
 
 test('existing launchers retain their order and destinations', () => {
-  assert.deepEqual(favorites, ['projects','links','pay','bin'])
-  assert.deepEqual(drawer, [...favorites,'settings','about','resume','email','wall'])
+  assert.deepEqual(favorites, ['projects','links','pay','about'])
+  assert.equal(apps.about.name,'Portfolio')
+  assert.deepEqual(drawer, ['projects','links','pay','bin','settings','about','resume','email','wall'])
   assert.equal(apps.bin.panel,'bin')
   assert.equal(drawer.includes('lab'),false)
   assert.equal(apps.wall.panel,'settings')
@@ -18,6 +19,7 @@ test('existing launchers retain their order and destinations', () => {
 test('catalog changes preserve visitor order, hidden pins and wallpaper', () => {
   const changed = structuredClone(apps)
   changed.links.visible = false
+  changed.bin.pinned = true
   changed.about.pinned = true
   changed.about.order = 1
   const next = launcherIds(changed)
@@ -32,7 +34,7 @@ test('catalog changes preserve visitor order, hidden pins and wallpaper', () => 
 test('corrupt storage cannot inject unknown or duplicate shortcuts',()=>{
   const saved = {wall:'unknown', order:['links','links',null,'__proto__'],hidden:'lab'}
   assert.deepEqual(reconcile(saved,favorites), {
-    wall:'island',order:['links','projects','pay','bin'],hidden:[]
+    wall:'island',order:['links','projects','pay','about'],hidden:[]
   })
   assert.deepEqual(reconcile(null,favorites), {wall:'island',order:favorites,hidden:[]})
 })

@@ -27,7 +27,7 @@ function configuredSecrets() {
   return values.filter(value => value.length >= 8);
 }
 
-export function checkFile(path, data, isPublic, secrets = []) {
+export function checkFile(path, data, isPublic, secrets = configuredSecrets()) {
   const name = basename(path).toLowerCase();
   const envFile = /^\.env(?:\.|$)/.test(name) && (isPublic || name !== '.env.example');
   const privateFile = isPublic && (maintenance.has(name) || /\.(?:sql|dump|backup|pem|key)$/.test(name));

@@ -34,6 +34,7 @@ h3{text-transform:uppercase;letter-spacing:1px;margin:22px 0 12px}
 .btn{display:inline-block;background:var(--yellow);padding:8px 18px;border-radius:7px}
 .btn:hover,.bar button:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .intro a{display:block;width:fit-content;margin-top:18px}
+.desktop nav:empty{visibility:hidden}
 .desktop nav{--size:64px;--gap:24px;--icon:min(var(--size),18vw,17dvh);position:fixed;left:50%;transform:translateX(-50%);z-index:4;border-radius:25px;padding:14px 16px;gap:var(--gap);max-width:96vw;max-height:calc(100dvh - 68px);overflow:auto;scrollbar-width:thin;transition:opacity .2s}
 [data-position=bottom] nav{bottom:max(env(safe-area-inset-bottom),var(--edge))}
 [data-position=top] nav{top:calc(50px + var(--edge))}

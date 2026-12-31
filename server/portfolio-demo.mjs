@@ -79,6 +79,10 @@ export function createDemoStore(folder,photos) {
 }
 
 const csrf = randomBytes(32).toString('hex');
+export function demoRead(path) {
+  if (path === '/api/studio') return {settings:{wall:'meadow',fit:'cover',x:50,y:50,position:'bottom',size:64,gap:12,labels:true,zoom:true},wallpapers:[]};
+  return [];
+}
 export async function demoApi(req,res,path,store) {
   const reply = (code,data) => {
     res.writeHead(code,{'Content-Type':'application/json'}).end(JSON.stringify(data));
@@ -98,7 +102,7 @@ export async function demoApi(req,res,path,store) {
     }
     if (req.method==='GET' || !path.startsWith('/projects/')) {
       if (['/projects/api/studio','/api/studio'].includes(path))
-        return reply(200,{settings:{wall:'meadow',fit:'cover',x:50,y:50,position:'bottom',size:64,gap:12,labels:true,zoom:true},wallpapers:[]});
+        return reply(200,demoRead('/api/studio'));
       if (['/projects/api/apps','/projects/api/history','/projects/api/changes','/projects/api/projects','/api/apps','/api/projects'].includes(path))
         return reply(200,[]);
     }
