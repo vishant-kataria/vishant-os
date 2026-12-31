@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.3.0.7 — Published content on first load · 2026-12-31
+
+- The [portfolio](https://vishant.me/portfolio/) now sends the published introduction, image reference and contact links in the initial HTML. A failed read shows a retry link instead of an outdated biography.
+- The [desktop](https://vishant.me/) loads the published app list and Studio settings before drawing the dock. Saved visitor preferences still apply. Opening [Projects](https://vishant.me/projects/) directly includes the project list in the first response.
+- Updated page titles, descriptions and homepage identity metadata for Vishant (GMvishant). The build generates [robots.txt](https://vishant.me/robots.txt) and a [sitemap](https://vishant.me/sitemap.xml) for the desktop, portfolio and Projects.
+- Day Count edits now require a separate 30-minute session. The history remains public.
+- For self-hosted deployments, serve the page function and bundled templates alongside static assets. Configure `PROJECTS_READ_DATABASE_URL` for published data. For Day Count editing, follow the [tracker setup](https://github.com/vishant-kataria/vishant-os/blob/v1.3.0.7/server/permissions/README.md).
+
 ## v1.3.0.6 — Dock app labels · 2026-12-26
 
 - Hover over a dock icon or use Tab to see the app name before opening it. Press Escape to dismiss the label.
