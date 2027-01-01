@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0.8 — Central owner sign-in · 2027-01-02
+
+- Open [Admin](https://vishant.me/admin) to sign in at the central Hub with the familiar owner.exe window. Enter your Hub password and Microsoft Authenticator code, or a Hub recovery code.
+- The [OS workspace](https://admin.vishant.me/os) uses the existing OS services for desktop, portfolio and project management. Sensitive changes require fresh central approval.
+- Public pages and the existing Link Tree paths stay available. Native owner access is retained for rollback.
+- Self-hosted installations need server/permissions/hub-integration.sql, the Hub public signing key and a service-specific back-channel secret before enabling OS_HUB_TRUST_ENABLED. Keep trust off until the Hub is configured. See the [Hub release](https://github.com/vishant-kataria/central_admin_page/releases/tag/v0.3.0).
+
 ## v1.3.0.7 — Published content on first load · 2026-12-31
 
 - The [portfolio](https://vishant.me/portfolio/) now sends the published introduction, image reference and contact links in the initial HTML. A failed read shows a retry link instead of an outdated biography.
