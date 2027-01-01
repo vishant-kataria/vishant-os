@@ -11,8 +11,8 @@ for (const dir of ['api', 'server', 'scripts', 'portfolio', 'projects', 'learnin
 await mkdir('dist', { recursive: true });
 await copyFile('404.html', 'dist/404.html');
 // Static index files would take precedence over the Vercel page rewrites.
-for (const file of ['index.html', 'portfolio/index.html']) checkFile(file, await readFile(file), true);
-const dynamic = new Set(['index.html', join('projects','index.html'), join('portfolio','index.html')]);
+for (const file of ['index.html', 'portfolio/index.html', 'admin/index.html']) checkFile(file, await readFile(file), true);
+const dynamic = new Set(['index.html', join('admin','index.html'), join('projects','index.html'), join('portfolio','index.html')]);
 for (const file of dynamic) await rm(join('dist',file), {force:true});
 await checkTree('desktop', false);
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], { stdio: 'inherit' });

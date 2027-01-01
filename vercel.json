@@ -4,6 +4,9 @@
   "functions": {
     "api/pages/render.mjs": {
       "includeFiles": "{index.html,portfolio/index.html,portfolio/defaults.json}"
+    },
+    "api/hub-admin-entry.mjs": {
+      "includeFiles": "admin/index.html"
     }
   },
   "headers": [
@@ -101,8 +104,24 @@
       "destination": "https://link-tree-dtfm.vercel.app/link-tree/:path*"
     },
     {
+      "source": "/admin",
+      "destination": "/api/hub-admin-entry"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/api/hub-admin-entry"
+    },
+    {
+      "source": "/admin/index.html",
+      "destination": "/api/hub-admin-entry"
+    },
+    {
       "source": "/projects/api/cleanup",
       "destination": "/api/project-cleanup"
+    },
+    {
+      "source": "/projects/api/internal/hub/:action",
+      "destination": "/api/internal/hub?action=:action"
     },
     {
       "source": "/projects/api/:action",
